@@ -23,10 +23,11 @@ public class Main{
             }
         }
         Preprocessing preprocessing=new Preprocessing();
-        List<Candidate> candidatesList=preprocessing.generateCandidates(board);
-        for(Candidate candidate:candidatesList){
-
-        }
+//        ambil semua posisi lollipop yang sudah lengkap dari input
+        List<Lollipop> fixed = preprocessing.getFixedLollipops();
+        // ambil semua kandidat posisi yang perlu dilengkapi dan valid
+        List<Candidate> candidatesList = preprocessing.generateCandidates(board);
+//        GA disini
 
     }
 }
