@@ -77,6 +77,7 @@ public class Main{
             seed[i] = rand.nextInt(batas + 1);
         }
         int totalGeneration, maxPopulationSize=0;
+//        hyper parameter
         double crossoverRate=sc.nextDouble();
         double mutationRate=sc.nextDouble();
         double elistismPct=sc.nextDouble();
