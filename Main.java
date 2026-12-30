@@ -32,7 +32,7 @@ public class Main{
 //        inisialisasi preprocessing untuk heuristik mencari posisi kandidat lollipop yang belum lengkap
         Preprocessing preprocessing=new Preprocessing();
         // ambil semua kandidat posisi yang perlu dilengkapi dan valid
-        List<List<Candidate>> candidatesList =
+        List<List<Lollipop>> candidatesList =
                 preprocessing.generateCandidates(board);
 
 //        ambil semua posisi lollipop yang sudah lengkap dari input
@@ -56,9 +56,9 @@ public class Main{
 
             System.out.println("Clue " + i);
 
-            for (Candidate candidate : candidatesList.get(i)) {
-                System.out.println("Circle: "+candidate.getCircle().getRow()+" "+candidate.getCircle().getCol());
-                System.out.println("Line: "+candidate.getLine().getRow()+" "+candidate.getLine().getCol());
+            for (Lollipop candidate : candidatesList.get(i)) {
+                System.out.println("Circle: "+candidate.getCircleRow()+" "+candidate.getCircleCol());
+                System.out.println("Line: "+candidate.getLineRow()+" "+candidate.getLineCol());
             }
 
             System.out.println(
