@@ -168,14 +168,13 @@ public class Preprocessing {
         // }
         return false;
     }
-
-    // method generate candidate posisi lollipop yang belum lengkap
-    public List<List<Candidate>> generateCandidates(Board board) {
+//method generate candidate posisi lollipop yang belum lengkap
+    public List<List<Lollipop>> generateCandidates(Board board) {
         if (fixLollipop == null) {
             checkFixLollipop(board);
         }
         fixComponent.clear();
-        List<List<Candidate>> result = new ArrayList<>();
+        List<List<Lollipop>> result = new ArrayList<>();
 
         for (int i = 0; i < board.getRowLength(); i++) {
             for (int j = 0; j < board.getColLength(); j++) {
@@ -189,8 +188,8 @@ public class Preprocessing {
                 // tujuannya untuk bisa memasangkan mana component yang dilengkapi dengan setiap
                 // kandidatnya
                 fixComponent.add(new Component(i, j, type));
-                List<Candidate> candidates = new ArrayList<>();
-                // mencari kandidat posisi line untuk circle
+                List<Lollipop> candidates = new ArrayList<>();
+//                mencari kandidat posisi line untuk circle
                 if (type == 1) {
                     int[][] lineCandidate = {
                             { 0, -1, 2 }, // horizontal kiri
@@ -210,10 +209,8 @@ public class Preprocessing {
                             continue;
                         // check konflik koordinat kandidat lollipop
                         if (!checkConflict(board, i, j, lineRow, lineCol, lineType)) {
-                            Component circle = new Component(i, j, 1);
-                            Component lines = new Component(lineRow, lineCol, lineType);
-                            // catat kandidat di arraylist kandidat
-                            candidates.add(new Candidate(circle, lines));
+//                            catat kandidat di arraylist kandidat
+                            candidates.add(new Lollipop(i, j, lineRow, lineCol, lineType));
                         }
                     }
                 }
@@ -238,9 +235,7 @@ public class Preprocessing {
                         }
 
                         if (!checkConflict(board, circleRow, circleCol, i, j, 2)) {
-                            Component circle = new Component(circleRow, circleCol, 1);
-                            Component line = new Component(i, j, 2);
-                            candidates.add(new Candidate(circle, line));
+                            candidates.add(new Lollipop(circleRow, circleCol, i, j, 2));
                         }
                     }
 
@@ -266,9 +261,7 @@ public class Preprocessing {
                         }
 
                         if (!checkConflict(board, circleRow, circleCol, i, j, 3)) {
-                            Component circle = new Component(circleRow, circleCol, 1);
-                            Component line = new Component(i, j, 3);
-                            candidates.add(new Candidate(circle, line));
+                            candidates.add(new Lollipop(circleRow, circleCol, i, j, 3));
                         }
                     }
                 }
