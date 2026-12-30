@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+
 //class untuk chromosome encoding BitString [0,1]
 // List<List<Candidate>> candidateList berisi pasangan kandidat posisi dan component pada input yang merupakan lollipop belum lengkap
 // contoh jika input -..0. maka component yang belum lengkap ada di 0,0 dan kandidatnya ada di 0,1 yaitu circle serta 0,3 dengan kandidat 0,2 dan 0,4 berupa line horizontal
@@ -14,18 +15,22 @@ import java.util.Random;
 // tiap lollipop yang belum lengkap hanya punya 1 bit string bernilai 1 untuk memilih kandidat
 // jika chromosomenya [1,0,1] maka candidate yang dipilih cell 0,1 dan 0,4 jika [1,0] maka yang dipilih 0,1 dan 0,2
 //karena ini berdasarkan candidate maka dibawah menggunakan offset
-public class IndividualBit extends Individual{
-    public IndividualBit(Random myRand, List<List<Candidate>> candidateList) {
+public class IndividualBit extends Individual {
+    private List<List<Lollipop>> candidateList;
+
+    // Constructor 1 : untuk chromosome random untuk populasi awal
+    public IndividualBit(Random myRand, List<List<Lollipop>> candidateList) {
         this.candidateList = candidateList;
         this.myRand = myRand;
         int lenChromosome = 0;
-        //        hitung total panjang chromosome berdasarkan jumlah kandidat tiap lollipop yang belum lengkap
-        for (List<Candidate> candidates : candidateList) {
-            lenChromosome += candidateList.size();
+        // hitung total panjang chromosome berdasarkan jumlah kandidat tiap lollipop
+        // yang belum lengkap
+        for (List<Lollipop> candidates : candidateList) {
+            lenChromosome += candidates.size();
         }
         this.chromosome = new int[lenChromosome];
         int offset = 0;
-        for (List<Candidate> candidates : candidateList) {
+        for (List<Lollipop> candidates : candidateList) {
             int selected = myRand.nextInt(candidates.size());
 
             chromosome[offset + selected] = 1;
@@ -36,7 +41,7 @@ public class IndividualBit extends Individual{
 
     public IndividualBit(Random myRand,
                          int[] chromosome,
-            List<List<Candidate>> candidatesList) { //Membuat individu menggunakan kromosom yang sudah tersedia(Hasil crossover)
+            List<List<Lollipop>> candidatesList) { //Membuat individu menggunakan kromosom yang sudah tersedia(Hasil crossover)
         this.myRand = myRand;
         this.chromosome = chromosome.clone();
         this.candidateList = candidatesList;
@@ -128,7 +133,7 @@ public class IndividualBit extends Individual{
         // TODO Auto-generated method stub
         int offSet = 0;
 
-        for (List<Candidate> candidates : candidateList) {
+        for (List<Lollipop> candidates : candidateList) {
             int idxOne = offSet; //variable untuk menyimpan gen dengan alel 1
             int idxZero; //variable untuk menyimpan gen dengan alel 0
 
@@ -163,7 +168,7 @@ public class IndividualBit extends Individual{
     public void fix() {
         int offset = 0;
 
-        for (List<Candidate> candidates : candidateList) {
+        for (List<Lollipop> candidates : candidateList) {
             List<Integer> candidateSelected = new ArrayList<>();
 
             for (int i = offset; i < offset + candidates.size(); i++) {
