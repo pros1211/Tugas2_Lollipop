@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 //class untuk chromosome encoding BitString [0,1]
@@ -14,23 +15,181 @@ import java.util.Random;
 // jika chromosomenya [1,0,1] maka candidate yang dipilih cell 0,1 dan 0,4 jika [1,0] maka yang dipilih 0,1 dan 0,2
 //karena ini berdasarkan candidate maka dibawah menggunakan offset
 public class IndividualBit extends Individual{
-    private List<List<Candidate>> candidateList;
-    public IndividualBit(Random myRand, List<List<Candidate>> candidateList){
-        this.candidateList=candidateList;
-        this.myRand=myRand;
-        int lenChromosome=0;
-//        hitung total panjang chromosome berdasarkan jumlah kandidat tiap lollipop yang belum lengkap
-        for(List<Candidate> candidates:candidateList){
-            lenChromosome+=candidateList.size();
+    public IndividualBit(Random myRand, List<List<Candidate>> candidateList) {
+        this.candidateList = candidateList;
+        this.myRand = myRand;
+        int lenChromosome = 0;
+        //        hitung total panjang chromosome berdasarkan jumlah kandidat tiap lollipop yang belum lengkap
+        for (List<Candidate> candidates : candidateList) {
+            lenChromosome += candidateList.size();
         }
-        this.chromosome=new int[lenChromosome];
-        int offset=0;
+        this.chromosome = new int[lenChromosome];
+        int offset = 0;
         for (List<Candidate> candidates : candidateList) {
             int selected = myRand.nextInt(candidates.size());
 
             chromosome[offset + selected] = 1;
 
             offset += candidates.size();
+        }
+    }
+
+    public IndividualBit(Random myRand,
+                         int[] chromosome,
+            List<List<Candidate>> candidatesList) { //Membuat individu menggunakan kromosom yang sudah tersedia(Hasil crossover)
+        this.myRand = myRand;
+        this.chromosome = chromosome.clone();
+        this.candidateList = candidatesList;
+
+        this.fitness = 0;
+        this.parentProbability = 0;
+    }
+
+
+    //Single Crossover method
+    @Override
+    public Individual doCrossover(Individual other) {
+        // TODO Auto-generated method stub
+        int[] newChromosome = new int[chromosome.length];
+        IndividualBit child = new IndividualBit(myRand, newChromosome, candidateList);
+
+        int ctLoli = chromosome.length; // Jumlah Lolipop yang belum lengkap
+
+        /*
+        Jika panjang chromosome lebih dari 3 maka titik potong akan diambil secara acak dari rentang
+        2 hingga index tengah chromosome, sedangkan jika tidak lebih besar dari 3 maka akan diambil secara acak dari
+        rentang 0 hingga panjang chromosome - 1
+         */
+        int pos = (ctLoli > 3) ? 2 + myRand.nextInt(ctLoli / 2) : myRand.nextInt(ctLoli - 1);
+
+        for (int i = 0; i <= pos; i++) { //Menyalin alel parent pertama dari indeks 0 sampai indeks pos
+            child.chromosome[i] = this.chromosome[i];
+        }
+
+        for (int i = pos + 1; i < chromosome.length; i++) { // Menyalin alel parent kedua mulai dari indeks pos + 1 hingga indeks terakhir
+            child.chromosome[i] = other.chromosome[i];
+        }
+
+        child.fix(); //Panggil method fix untuk memastikan chromosome milik child valid
+
+        return child;
+    }
+
+    //Two Point Crossover
+    @Override
+    public Individual doTwoPointCrossover(Individual other) {
+        // TODO Auto-generated method stub
+        int[] newChromosome = chromosome.clone(); //Salin chromosome milik parent pertama
+        IndividualBit child = new IndividualBit(myRand, newChromosome, candidateList);
+
+        //Jika panjang chromosome hanya 1 maka pilih chromosome dari parent pertama untuk diturunkan ke childnya
+        if (chromosome.length == 1) {
+            return child;
+        }
+
+        //Jika panjang chromosome hanya 2 maka ambil masing masing 1 alel dari kedua parent
+        if (chromosome.length == 2) {
+            child.chromosome[1] = other.chromosome[1];
+            return child;
+        }
+
+        /*
+        Pemilihan titik potong memastikan kedua parent pasti menurunkan minimal 1 alel ke anaknya
+        */
+
+        int pos1 = myRand.nextInt(chromosome.length - 1) + 1; //Cari titik potong pertama dengan random dari rentang 1 hingga panjang chromosome - 1
+        int pos2;
+
+        do {
+            pos2 = myRand.nextInt(chromosome.length - 1) + 1; //cari titik potong kedua dengan random dari rentang 1 hingga panjang chromosome - 1
+        } while (pos1 == pos2); //lakukan loop hingga menemukan titik potong yang berbeda
+
+        int start = Math.min(pos1, pos2); //Menentukan titik paling kecil sebagai titik awal untuk titik potong
+        int end = Math.max(pos1, pos2); //Menentukan titik paling besar sebagai titik akhir untuk titik potong
+
+        for (int i = start; i < end; i++) { //Salin alel dari parent ke 2 dari titik awal hingga titik akhir
+            child.chromosome[i] = other.chromosome[i];
+        }
+
+        child.fix(); //Panggil method fix untuk memastikan chromosome milik child valid
+
+        return child;
+    }
+    
+
+    /*
+    Method mutasi dimana mutasi akan dilakukan dengan cara,
+    untuk setiap lollipop yang memiliki kandidat lebih dari 1, kandidat yang terpilih sekarang akan diganti dengan kandidat lain yang memungkinkan 
+    untuk menjadi pasangan lollipop secara acak.
+    (Apabila terjadi mutasi, mutasi akan terjadi pada chromosome yang valid dan setelah mutasi terjadi pun chromosome akan tetap valid)
+    */
+    @Override
+    public void doMutation() {
+        // TODO Auto-generated method stub
+        int offSet = 0;
+
+        for (List<Candidate> candidates : candidateList) {
+            int idxOne = offSet; //variable untuk menyimpan gen dengan alel 1
+            int idxZero; //variable untuk menyimpan gen dengan alel 0
+
+            for (int i = offSet; i < offSet + candidates.size(); i++) { //Loop dimulai dari idx 
+                if (this.chromosome[i] == 1) {//Ambil idx milik kandidat yang terpilih untuk lolipop yang belum memiliki pasangan
+                    idxOne = i;
+                    break;
+                }
+            }
+
+            if (candidates.size() == 1) { //Jika kandidat yang dimiliki lolipop ini hanya 1 
+                offSet += candidates.size();
+                continue; //Tidak perlu mengganti nilai alelnya 
+            }
+
+            do {
+                idxZero = myRand.nextInt(candidates.size()) + offSet; // Ambil salah satu idx pada chromosome secara acak
+            } while (chromosome[idxZero] == 1); //Loop akan dilakukan hingga menemukan chromosome dengan idxZero bernilai 0
+
+            this.chromosome[idxOne] = 0; //Ganti gen dengan alel 1 menjadi 0
+            this.chromosome[idxZero] = 1; //Ganti gen dengan alel 0 menjadi 1
+
+            offSet += candidates.size();
+        }
+    }
+
+    /*
+    untuk memastikan semua lolipop pasti hanya memiliki 1 kandidat yang dipilih
+    (chromosome bisa saja membuat ada 1 lolipop yang memiliki lebih dari 1 kandidat dipilih atau
+    bahkan tidak memiliki sama sekali kandidat)
+    */
+    public void fix() {
+        int offset = 0;
+
+        for (List<Candidate> candidates : candidateList) {
+            List<Integer> candidateSelected = new ArrayList<>();
+
+            for (int i = offset; i < offset + candidates.size(); i++) {
+                if (this.chromosome[i] == 1)
+                    candidateSelected.add(i);
+            }
+            
+            int keep; //variable untuk menyimpan candidate yang akan dipilih 
+
+            if (candidateSelected.size() == 0) { //Jika untuk salah satu lolipop belum memiliki kandidat pasangan 
+                keep = offset + myRand.nextInt(candidates.size()); // Ambil candidate secara acak milik lolipop yang belum memiliki pasangan 
+            }else if (candidateSelected.size() > 1) { //Jika ada 1 lolipop yang memiliki lebih dari 1 kandidat yang dipilih 
+                keep = candidateSelected.get(myRand.nextInt(candidateSelected.size())); //Pilih 1 kandidat secara acak yang akan tetap dipilih 
+            } else { //Jika lolipop hanya memiliki 1 kandidat
+                keep = candidateSelected.get(0); //Tetap simpan kandidat yang telah dipilih    
+            }
+
+            for (int i = offset; i < offset + candidates.size(); i++) {
+                if (i == keep) { //Pilih kandidat index ini untuk tetap dipilih 
+                    this.chromosome[i] = 1;
+                } else { //Kandidat yang tidak terpilih untuk disimpan
+                    this.chromosome[i] = 0; //ubat bit pada idx menjadi 0 (tidak terpilih)
+                }
+            }
+            
+            offset += candidates.size(); 
         }
     }
 }
