@@ -160,6 +160,14 @@ public class IndividualBit extends Individual {
         }
     }
 
+    @Override
+    public void doMutationByConflict() {
+        // TODO Auto-generated method stub
+        int offset = 0;
+
+        
+    }
+
     /*
     untuk memastikan semua lolipop pasti hanya memiliki 1 kandidat yang dipilih
     (chromosome bisa saja membuat ada 1 lolipop yang memiliki lebih dari 1 kandidat dipilih atau

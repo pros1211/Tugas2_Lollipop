@@ -13,6 +13,8 @@ public abstract class Individual implements Comparable<Individual> {
 
     public abstract void doMutation();
 
+    public abstract void doMutationByConflict();
+
     public abstract Individual doCrossover(Individual other);
 
     public abstract Individual doTwoPointCrossover(Individual other);
