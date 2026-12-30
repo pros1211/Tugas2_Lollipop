@@ -74,7 +74,6 @@ public class IndividualInt extends Individual {
 
         return child;
     }
-
     //Two Point Crossover
     @Override
     public Individual doTwoPointCrossover(Individual other) {

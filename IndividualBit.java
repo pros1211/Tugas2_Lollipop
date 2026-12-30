@@ -3,7 +3,7 @@ import java.util.List;
 import java.util.Random;
 
 //class untuk chromosome encoding BitString [0,1]
-// List<List<Candidate>> candidateList berisi pasangan kandidat posisi dan component pada input yang merupakan lollipop belum lengkap
+// List<List<Lollipop>> candidateList berisi pasangan kandidat posisi dan component pada input yang merupakan lollipop belum lengkap
 // contoh jika input -..0. maka component yang belum lengkap ada di 0,0 dan kandidatnya ada di 0,1 yaitu circle serta 0,3 dengan kandidat 0,2 dan 0,4 berupa line horizontal
 // maka candidateList berisi
 // [
@@ -50,7 +50,14 @@ public class IndividualBit extends Individual {
         this.parentProbability = 0;
     }
 
+    @Override
+    public Individual copy() {
 
+        return new IndividualInt(
+                this.myRand,
+                this.chromosome,
+                this.candidateList);
+    }
     //Single Crossover method
     @Override
     public Individual doCrossover(Individual other) {
@@ -289,7 +296,21 @@ public class IndividualBit extends Individual {
     public boolean nempel(int x1, int y1, int x2, int y2) {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2) <= 1;
     }
+    public List<Lollipop> getChosen() {
+        List<Lollipop> chosen = new ArrayList<>();
+        int index = 0;
 
+        for (int i = 0; i < candidateList.size(); i++) {
+            for (int j = 0; j < candidateList.get(i).size(); j++) {
+                if (chromosome[index] == 1) {
+                    chosen.add(candidateList.get(i).get(j));
+                }
+                index++;
+            }
+        }
+
+        return chosen;
+    }
     /*
     untuk memastikan semua lolipop pasti hanya memiliki 1 kandidat yang dipilih
     (chromosome bisa saja membuat ada 1 lolipop yang memiliki lebih dari 1 kandidat dipilih atau
@@ -308,7 +329,7 @@ public class IndividualBit extends Individual {
             
             int keep; //variable untuk menyimpan candidate yang akan dipilih 
 
-            if (candidateSelected.size() == 0) { //Jika untuk salah satu lolipop belum memiliki kandidat pasangan 
+            if (candidateSelected.isEmpty()) { //Jika untuk salah satu lolipop belum memiliki kandidat pasangan
                 keep = offset + myRand.nextInt(candidates.size()); // Ambil candidate secara acak milik lolipop yang belum memiliki pasangan 
             }else if (candidateSelected.size() > 1) { //Jika ada 1 lolipop yang memiliki lebih dari 1 kandidat yang dipilih 
                 keep = candidateSelected.get(myRand.nextInt(candidateSelected.size())); //Pilih 1 kandidat secara acak yang akan tetap dipilih 
