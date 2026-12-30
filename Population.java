@@ -11,12 +11,14 @@ public class Population {
 //    array list candidate hasil preprocessing
     private List<List<Candidate>> candidateList;
     private String tipeKromosom;
-    public Population(Random myRand, int maxPopulationSize, List<List<Candidate>> candidateList, String tipeKromosom){
+    private Board clueBoard;
+    public Population(Random myRand, int maxPopulationSize, List<List<Candidate>> candidateList, String tipeKromosom, Board clueBoard){
         this.candidateList=candidateList;
         this.myRand=myRand;
         this.maxPopulationSize=maxPopulationSize;
         this.population=new ArrayList<>();
         this.tipeKromosom=tipeKromosom;
+        this.clueBoard = clueBoard;
     }
     public boolean addIndividual(Individual individual){
         if(populationSize>maxPopulationSize){
@@ -44,7 +46,7 @@ public class Population {
 
         public void computeAllFitness() {
         for (Individual individual : population) {
-            individual.setFitness();
+            individual.setFitness(clueBoard);
         }
 
         population.sort((a, b) -> Double.compare(a.fitness, b.fitness));
