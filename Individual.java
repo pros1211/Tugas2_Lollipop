@@ -6,11 +6,18 @@ public abstract class Individual implements Comparable<Individual> {
     public int[] chromosome;
     public double fitness;
     public double parentProbability;
+    public List<List<Candidate>> candidateList;
+    
+    public abstract double setFitness();
     public int cost;
 
     public abstract void doMutation();
 
+    public abstract void doMutationByConflict();
+
     public abstract Individual doCrossover(Individual other);
+
+    public abstract Individual doTwoPointCrossover(Individual other);
 
     public abstract Individual copy();
 
