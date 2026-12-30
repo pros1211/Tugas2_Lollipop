@@ -19,7 +19,7 @@ public abstract class Individual implements Comparable<Individual> {
         return Double.compare(other.fitness, this.fitness);
     }
 
-    public abstract List<Candidate> getChosen();
+    public abstract List<Lollipop> getChosen();
 
     public Board toBoard(Board clueBoard) {
         int row = clueBoard.getRowLength();
@@ -34,14 +34,11 @@ public abstract class Individual implements Comparable<Individual> {
             }
         }
 
-        List<Candidate> chosen = getChosen();
+        List<Lollipop> chosen = getChosen();
 
-        for (Candidate candidate : chosen) {
-            Component circle = candidate.getCircle();
-            Component line = candidate.getLine();
-
-            result.setCell(circle.getRow(), circle.getCol(), circle.getType());
-            result.setCell(line.getRow(), line.getCol(), line.getType());
+        for (Lollipop lollipop : chosen) {
+            result.setCell(lollipop.getCircleRow(), lollipop.getCircleCol(), 1);
+            result.setCell(lollipop.getLineRow(), lollipop.getLineCol(), lollipop.getType());
         }
         return result;
     }

@@ -9,11 +9,11 @@ public class Population {
     private List<Individual> population;
     private Random myRand;
     // array list candidate hasil preprocessing
-    private List<List<Candidate>> candidateList;
+    private List<List<Lollipop>> candidateList;
     private String tipeKromosom;
     private Board clueBoard;
 
-    public Population(Random myRand, int maxPopulationSize, List<List<Candidate>> candidateList, String tipeKromosom,
+    public Population(Random myRand, int maxPopulationSize, List<List<Lollipop>> candidateList, String tipeKromosom,
             Board clueBoard) {
         this.candidateList = candidateList;
         this.myRand = myRand;

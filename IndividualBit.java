@@ -16,21 +16,21 @@ import java.util.Random;
 // jika chromosomenya [1,0,1] maka candidate yang dipilih cell 0,1 dan 0,4 jika [1,0] maka yang dipilih 0,1 dan 0,2
 //karena ini berdasarkan candidate maka dibawah menggunakan offset
 public class IndividualBit extends Individual {
-    private List<List<Candidate>> candidateList;
+    private List<List<Lollipop>> candidateList;
 
     // Constructor 1 : untuk chromosome random untuk populasi awal
-    public IndividualBit(Random myRand, List<List<Candidate>> candidateList) {
+    public IndividualBit(Random myRand, List<List<Lollipop>> candidateList) {
         this.candidateList = candidateList;
         this.myRand = myRand;
         int lenChromosome = 0;
         // hitung total panjang chromosome berdasarkan jumlah kandidat tiap lollipop
         // yang belum lengkap
-        for (List<Candidate> candidates : candidateList) {
+        for (List<Lollipop> candidates : candidateList) {
             lenChromosome += candidates.size();
         }
         this.chromosome = new int[lenChromosome];
         int offset = 0;
-        for (List<Candidate> candidates : candidateList) {
+        for (List<Lollipop> candidates : candidateList) {
             int selected = myRand.nextInt(candidates.size());
 
             chromosome[offset + selected] = 1;
@@ -40,7 +40,7 @@ public class IndividualBit extends Individual {
     }
 
     // Constructor 2 : buat chromosome yang sudah ada, untuk copy dan crossover
-    public IndividualBit(Random myRand, int[] chromosome, List<List<Candidate>> candidateList) {
+    public IndividualBit(Random myRand, int[] chromosome, List<List<Lollipop>> candidateList) {
         this.myRand = myRand;
         this.chromosome = chromosome.clone();
         this.candidateList = candidateList;
@@ -48,8 +48,8 @@ public class IndividualBit extends Individual {
 
     @Override
     // getChosen bertujuan untuk mengubah
-    public List<Candidate> getChosen() {
-        List<Candidate> chosen = new ArrayList<>();
+    public List<Lollipop> getChosen() {
+        List<Lollipop> chosen = new ArrayList<>();
         int index = 0;
 
         for (int i = 0; i < candidateList.size(); i++) {
