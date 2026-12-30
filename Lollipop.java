@@ -4,12 +4,13 @@ public class Lollipop {
     private int lineRow;
     private int lineCol;
     private int type;
-    public Lollipop(int circleRow, int circleCol, int lineRow, int lineCol, int type){
-        this.circleCol=circleCol;
-        this.circleRow=circleRow;
-        this.lineCol=lineCol;
-        this.lineRow=lineRow;
-        this.type=type;
+
+    public Lollipop(int circleRow, int circleCol, int lineRow, int lineCol, int type) {
+        this.circleCol = circleCol;
+        this.circleRow = circleRow;
+        this.lineCol = lineCol;
+        this.lineRow = lineRow;
+        this.type = type;
     }
 
     public int getCircleRow() {
