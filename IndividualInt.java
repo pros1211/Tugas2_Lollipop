@@ -69,7 +69,6 @@ public class IndividualInt extends Individual {
 
         return child;
     }
-
     //Two Point Crossover
     @Override
     public Individual doTwoPointCrossover(Individual other) {
@@ -117,7 +116,6 @@ public class IndividualInt extends Individual {
     */
     @Override
     public void doMutation() {
-        // TODO Auto-generated method stub
 
         int idx;
         int candidateCount;
@@ -136,7 +134,13 @@ public class IndividualInt extends Individual {
 
         chromosome[idx] = candidateSelected; //Pilih kandidat lain secara acak   
     }
+    @Override
+    public void doMutationByConflict() {
+        // TODO Auto-generated method stub
+        int offset = 0;
 
+
+    }
     @Override
     public Individual copy() {
 

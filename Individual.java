@@ -6,9 +6,7 @@ public abstract class Individual implements Comparable<Individual> {
     public int[] chromosome;
     public double fitness;
     public double parentProbability;
-    public List<List<Candidate>> candidateList;
-    
-    public abstract double setFitness();
+
     public int cost;
 
     public abstract void doMutation();
