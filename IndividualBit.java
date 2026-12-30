@@ -131,41 +131,163 @@ public class IndividualBit extends Individual {
     @Override
     public void doMutation() {
         // TODO Auto-generated method stub
-        int offSet = 0;
+        
+        int totalLollipop = candidateList.size();
+        int lollipopSelected;
+        int candidateCount;
 
+        boolean bisaMutasi = false; // Untuk memastikan apakah mutasi dapat terjadi pada chromosome
+
+        //Untuk mengecek setiap lollipop memiliki berapa banyak kandidat 
         for (List<Lollipop> candidates : candidateList) {
-            int idxOne = offSet; //variable untuk menyimpan gen dengan alel 1
-            int idxZero; //variable untuk menyimpan gen dengan alel 0
-
-            for (int i = offSet; i < offSet + candidates.size(); i++) { //Loop dimulai dari idx 
-                if (this.chromosome[i] == 1) {//Ambil idx milik kandidat yang terpilih untuk lolipop yang belum memiliki pasangan
-                    idxOne = i;
-                    break;
-                }
+            if (candidates.size() > 1) {
+                bisaMutasi = true;
+                break;
             }
-
-            if (candidates.size() == 1) { //Jika kandidat yang dimiliki lolipop ini hanya 1 
-                offSet += candidates.size();
-                continue; //Tidak perlu mengganti nilai alelnya 
-            }
-
-            do {
-                idxZero = myRand.nextInt(candidates.size()) + offSet; // Ambil salah satu idx pada chromosome secara acak
-            } while (chromosome[idxZero] == 1); //Loop akan dilakukan hingga menemukan chromosome dengan idxZero bernilai 0
-
-            this.chromosome[idxOne] = 0; //Ganti gen dengan alel 1 menjadi 0
-            this.chromosome[idxZero] = 1; //Ganti gen dengan alel 0 menjadi 1
-
-            offSet += candidates.size();
         }
+
+        if(!bisaMutasi) return ; //Jika semua lollipop hanya memiliki 1 kandidat tidak bisa terjadi mutasi 
+
+        do {
+            lollipopSelected = myRand.nextInt(totalLollipop);
+            candidateCount = candidateList.get(lollipopSelected).size();
+        } while (candidateCount <= 1); //Loop sampai menemukan lollipop yang memiliki kandidat lebih dari 1
+
+        
+        int offSet = 0; 
+
+        for (int i = 0; i < lollipopSelected; i++) {
+            offSet += candidateList.get(i).size();
+        }
+
+        int idxOne = offSet; //variable untuk menyimpan gen dengan alel 1
+        int idxZero; //variable untuk menyimpan gen dengan alel 0
+
+        for (int i = offSet; i < offSet + candidateCount; i++) { //Loop dimulai dari idx 
+            if (this.chromosome[i] == 1) {//Ambil idx milik kandidat yang terpilih untuk lolipop yang belum memiliki pasangan
+                idxOne = i;
+                break;
+            }
+        }
+
+        do {
+            idxZero = myRand.nextInt(candidateCount) + offSet; // Ambil salah satu idx pada chromosome secara acak
+        } while (chromosome[idxZero] == 1); //Loop akan dilakukan hingga menemukan chromosome dengan idxZero bernilai 0
+
+        this.chromosome[idxOne] = 0; //Ganti gen dengan alel 1 menjadi 0
+        this.chromosome[idxZero] = 1; //Ganti gen dengan alel 0 menjadi 1
     }
 
     @Override
     public void doMutationByConflict() {
         // TODO Auto-generated method stub
-        int offset = 0;
+        boolean bisaMutasi = false; // Untuk memastikan apakah mutasi dapat terjadi pada chromosome
 
-        
+        //Untuk mengecek setiap lollipop memiliki berapa banyak kandidat 
+        for (List<Lollipop> candidates : candidateList) {
+            if (candidates.size() > 1) {
+                bisaMutasi = true;
+                break;
+            }
+        }
+
+        if (!bisaMutasi)
+            return; //Jika semua lollipop hanya memiliki 1 kandidat tidak bisa terjadi mutasi 
+
+        List<Integer> candidateSelected = new ArrayList<>(); //Untuk menyimpan idx kandidat yang dipilih
+        List<Integer> idxChromosomeSelected = new ArrayList<>(); //Untuk menyimpan idx idx pada chromosome yang bernilai 1(dipilih)
+
+        int idx = 0; //Untuk mengambil idx idx kandidat yang dipilih pada chromosome
+
+        for (List<Lollipop> candidates : candidateList) {
+            int idxCancdidateSelected = 0; //Untuk menyimpan kandidat yang dipilih untuk 1 lollipop
+            for (int i = 0; i < candidates.size(); i++) {
+                if (chromosome[idx] == 1) {
+                    candidateSelected.add(idxCancdidateSelected);
+                    idxChromosomeSelected.add(idx);
+                }
+                idxCancdidateSelected++;
+                idx++;
+            }
+        }
+
+        List<Integer> listConflict = new ArrayList<>();
+
+        for (int i = 0; i < candidateList.size(); i++) {
+            List<Lollipop> listCandidatelollipop = candidateList.get(i);
+
+            if (listCandidatelollipop.size() > 1 && conflict(i, listCandidatelollipop, candidateSelected)) {
+                listConflict.add(i);
+            }
+        }
+
+        if (listConflict.isEmpty()) {
+            return;
+        }
+
+        int target = listConflict.get(myRand.nextInt(listConflict.size())); // Pilih lolipop yang memiliki conflict secara acak
+        int jumlahKandidat = candidateList.get(target).size(); //Jumlah kandidat milik lollipop yang dipilih
+
+        int oldCandidate = candidateSelected.get(target); // Ambil candidate keberapa yang dipilih sebelumnya untuk lollipop yang dipilih
+        int oldIdx = idxChromosomeSelected.get(target); // Ambil idx pada chromosome untuk kandidat yang dipilih sebelumnya
+
+        int newCandidate;
+
+        do {
+            newCandidate = myRand.nextInt(jumlahKandidat);
+        } while (newCandidate == oldCandidate); //Mencari candidate baru
+
+        //Ambil nilai idx pada chromosome untuk kandidat baru yang akan dipilih
+        int newIdx = oldIdx - oldCandidate + newCandidate;
+
+        chromosome[oldIdx] = 0;
+        chromosome[newIdx] = 1;
+
+    }
+    
+    public boolean conflict(int idxCandidateSelected, List<Lollipop> listCandidatelollipop1,
+            List<Integer> candidateSelected) {
+        Lollipop lollipop1 = listCandidatelollipop1.get(candidateSelected.get(idxCandidateSelected));
+
+        int circleX1 = lollipop1.getCircleCol();
+        int circleY1 = lollipop1.getCircleRow();
+        int lineX1 = lollipop1.getLineCol();
+        int lineY1 = lollipop1.getLineRow();
+
+        int idx = 0;
+
+        for (List<Lollipop> candidates : candidateList) {
+            if (listCandidatelollipop1 == candidates) {
+                idx++;
+                continue;
+            }
+
+            Lollipop lollipop2 = candidates.get(candidateSelected.get(idx));
+
+            int circleX2 = lollipop2.getCircleCol();
+            int circleY2 = lollipop2.getCircleRow();
+            int lineX2 = lollipop2.getLineCol();
+            int lineY2 = lollipop2.getLineRow();
+
+            if (nempel(circleX1, circleY1, circleX2, circleY2)) {
+                return true;
+            }else if (nempel(circleX1, circleY1, lineX2, lineY2)) {
+                return true;
+            }else if (nempel(lineX1, lineY1, lineX2, lineY2)) {
+                return true;
+            }else if (nempel(lineX1, lineY1, circleX2, circleY2)) {
+                return true;
+            }
+
+            idx++;
+        }
+
+        return false;
+    }
+    
+    //Method untuk mengecek apakah 2 komponen bersebahalan langsung(kiri, kanan, atas, bawah)
+    public boolean nempel(int x1, int y1, int x2, int y2) {
+        return Math.abs(x1 - x2) + Math.abs(y1 - y2) <= 1;
     }
 
     /*
