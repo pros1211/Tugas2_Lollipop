@@ -40,7 +40,7 @@ public class IndividualBit extends Individual {
     }
 
     // Constructor 2 : buat chromosome yang sudah ada, untuk copy dan crossover
-    public IndividualBit(Random myRand, int[] chromosome, List<List<Candidate>> candidateList){
+    public IndividualBit(Random myRand, int[] chromosome, List<List<Candidate>> candidateList) {
         this.myRand = myRand;
         this.chromosome = chromosome.clone();
         this.candidateList = candidateList;

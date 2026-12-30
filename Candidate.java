@@ -1,12 +1,15 @@
 import java.util.List;
-public class Candidate{
+
+public class Candidate {
     private Component circle;
     private Component line;
-    public Candidate(Component circle, Component line){
-        this.circle=circle;
-        this.line=line;
+
+    public Candidate(Component circle, Component line) {
+        this.circle = circle;
+        this.line = line;
     }
-    public Component getCircle(){
+
+    public Component getCircle() {
         return this.circle;
     }
 
