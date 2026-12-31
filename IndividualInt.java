@@ -52,12 +52,17 @@ public class IndividualInt extends Individual {
 
         int ctLoli = chromosome.length; // Jumlah Lolipop yang belum lengkap
 
+        //Jika panjang chromosome dibawah 2 maka tidak bisa dipotong sehingga coppy saja chromosome parent ke 1
+        if (ctLoli < 2) {
+            return this.copy();
+        }
+
         /*
-        Jika panjang chromosome lebih dari 3 maka titik potong akan diambil secara acak dari rentang
-        2 hingga index tengah chromosome, sedangkan jika tidak lebih besar dari 3 maka akan diambil secara acak dari
+        Jika panjang chromosome lebih dari 4 maka titik potong akan diambil secara acak dari rentang
+        2 hingga index tengah chromosome, sedangkan jika panjang chromosoome adalah 2 - 4 maka akan diambil secara acak dari
         rentang 0 hingga panjang chromosome - 1
          */
-        int pos = (ctLoli > 3) ? 2 + myRand.nextInt(ctLoli / 2) : myRand.nextInt(ctLoli - 1);
+        int pos = (ctLoli > 4) ? 2 + myRand.nextInt(ctLoli / 2) : myRand.nextInt(ctLoli - 1);
 
         for (int i = 0; i <= pos; i++) { //Menyalin alel parent pertama dari indeks 0 sampai indeks pos
             child.chromosome[i] = this.chromosome[i];
@@ -116,6 +121,18 @@ public class IndividualInt extends Individual {
     */
     @Override
     public void doMutation() {
+        // TODO Auto-generated method stub
+        boolean bisaMutasi = false; // Untuk memastikan apakah mutasi dapat terjadi pada chromosome
+
+        //Untuk mengecek setiap lollipop memiliki berapa banyak kandidat 
+        for (List<Lollipop> candidates : candidateList) {
+            if (candidates.size() > 1) {
+                bisaMutasi = true;
+                break;
+            }
+        }
+
+        if(!bisaMutasi) return ; //Jika semua lollipop hanya memiliki 1 kandidat tidak bisa terjadi mutasi 
 
         int idx;
         int candidateCount;
@@ -125,7 +142,6 @@ public class IndividualInt extends Individual {
             candidateCount = candidateList.get(idx).size(); //Jumlah kandidat yang tersedia untuk lollipop 
         } while (candidateCount == 1); //Loop akan dilakukan hingga menemukan lollipop yang memiliki lebih dari 1 kandidat yang dapat dipilih
 
-        
         int candidateSelected;
 
         do {
@@ -134,13 +150,93 @@ public class IndividualInt extends Individual {
 
         chromosome[idx] = candidateSelected; //Pilih kandidat lain secara acak   
     }
+    
     @Override
     public void doMutationByConflict() {
         // TODO Auto-generated method stub
-        int offset = 0;
+        boolean bisaMutasi = false; // Untuk memastikan apakah mutasi dapat terjadi pada chromosome
 
+        //Untuk mengecek setiap lollipop memiliki berapa banyak kandidat 
+        for (List<Lollipop> candidates : candidateList) {
+            if (candidates.size() > 1) {
+                bisaMutasi = true;
+                break;
+            }
+        }
 
+        if (!bisaMutasi) return; //Jika semua lollipop hanya memiliki 1 kandidat tidak bisa terjadi mutasi 
+
+        List<Integer> candidateSelected = new ArrayList<>();
+        for (int gene : chromosome) {
+            candidateSelected.add(gene);
+        }
+
+        List<Integer> listConflict = new ArrayList<>();
+        for (int i = 0; i < chromosome.length; i++) {
+            if (candidateList.get(i).size() > 1 && conflict(i, candidateList.get(i), candidateSelected)) {
+                listConflict.add(i);
+            }
+        }
+
+        if (listConflict.isEmpty())
+            return ;
+        
+        int target = listConflict.get(myRand.nextInt(listConflict.size())); // Pilih lolipop yang memiliki conflict secara acak
+        int jumlahKandidat = candidateList.get(target).size(); // Jumlah kandidat milik lollipop yang dipilih 
+
+        int newCandidate;
+        do {
+            newCandidate = myRand.nextInt(jumlahKandidat);
+        } while (newCandidate == chromosome[target]); //Cari kandidat baru
+
+        chromosome[target] = newCandidate; //ubah nilai alel menjadi kandidat baru yang telah dipilih secara acak
     }
+    
+    public boolean conflict(int idxCandidateSelected, List<Lollipop> listCandidatelollipop1,
+            List<Integer> candidateSelected) {
+        Lollipop lollipop1 = listCandidatelollipop1.get(candidateSelected.get(idxCandidateSelected));
+
+        int circleX1 = lollipop1.getCircleCol();
+        int circleY1 = lollipop1.getCircleRow();
+        int lineX1 = lollipop1.getLineCol();
+        int lineY1 = lollipop1.getLineRow();
+
+        int idx = 0;
+
+        for (List<Lollipop> candidates : candidateList) {
+            if (listCandidatelollipop1 == candidates) {
+                idx++;
+                continue;
+            }
+
+            Lollipop lollipop2 = candidates.get(candidateSelected.get(idx));
+
+            int circleX2 = lollipop2.getCircleCol();
+            int circleY2 = lollipop2.getCircleRow();
+            int lineX2 = lollipop2.getLineCol();
+            int lineY2 = lollipop2.getLineRow();
+
+            if (nempel(circleX1, circleY1, circleX2, circleY2)) {
+                return true;
+            }else if (nempel(circleX1, circleY1, lineX2, lineY2)) {
+                return true;
+            }else if (nempel(lineX1, lineY1, lineX2, lineY2)) {
+                return true;
+            }else if (nempel(lineX1, lineY1, circleX2, circleY2)) {
+                return true;
+            }
+
+            idx++;
+        }
+
+        return false;
+    }
+    
+    //Method untuk mengecek apakah 2 komponen bersebahalan langsung(kiri, kanan, atas, bawah)
+    public boolean nempel(int x1, int y1, int x2, int y2) {
+        return Math.abs(x1 - x2) + Math.abs(y1 - y2) <= 1;
+    }
+
     @Override
     public Individual copy() {
 
