@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -46,7 +47,6 @@ public class IndividualInt extends Individual {
     //Single Crossover method
     @Override
     public Individual doCrossover(Individual other) {
-        // TODO Auto-generated method stub
         int[] newChromosome = new int[chromosome.length];
         IndividualInt child = new IndividualInt(myRand, newChromosome, candidateList);
 
@@ -74,6 +74,7 @@ public class IndividualInt extends Individual {
 
         return child;
     }
+
     //Two Point Crossover
     @Override
     public Individual doTwoPointCrossover(Individual other) {
@@ -112,7 +113,7 @@ public class IndividualInt extends Individual {
 
         return child;
     }
-    
+
     /*
     Method Mutasi dimana mutasi akan dilakukan dengan cara 
     memilih satu gen pada chromosome secara acak kemudian mengganti
@@ -130,7 +131,7 @@ public class IndividualInt extends Individual {
             }
         }
 
-        if(!bisaMutasi) return ; //Jika semua lollipop hanya memiliki 1 kandidat tidak bisa terjadi mutasi 
+        if (!bisaMutasi) return; //Jika semua lollipop hanya memiliki 1 kandidat tidak bisa terjadi mutasi
 
         int idx;
         int candidateCount;
@@ -148,7 +149,7 @@ public class IndividualInt extends Individual {
 
         chromosome[idx] = candidateSelected; //Pilih kandidat lain secara acak   
     }
-    
+
     @Override
     public void doMutationByConflict() {
         boolean bisaMutasi = false; // Untuk memastikan apakah mutasi dapat terjadi pada chromosome
@@ -176,8 +177,8 @@ public class IndividualInt extends Individual {
         }
 
         if (listConflict.isEmpty())
-            return ;
-        
+            return;
+
         int target = listConflict.get(myRand.nextInt(listConflict.size())); // Pilih lolipop yang memiliki conflict secara acak
         int jumlahKandidat = candidateList.get(target).size(); // Jumlah kandidat milik lollipop yang dipilih 
 
@@ -188,9 +189,9 @@ public class IndividualInt extends Individual {
 
         chromosome[target] = newCandidate; //ubah nilai alel menjadi kandidat baru yang telah dipilih secara acak
     }
-    
+
     public boolean conflict(int idxCandidateSelected, List<Lollipop> listCandidatelollipop1,
-            List<Integer> candidateSelected) {
+                            List<Integer> candidateSelected) {
         Lollipop lollipop1 = listCandidatelollipop1.get(candidateSelected.get(idxCandidateSelected));
 
         int circleX1 = lollipop1.getCircleCol();
@@ -215,11 +216,11 @@ public class IndividualInt extends Individual {
 
             if (nempel(circleX1, circleY1, circleX2, circleY2)) {
                 return true;
-            }else if (nempel(circleX1, circleY1, lineX2, lineY2)) {
+            } else if (nempel(circleX1, circleY1, lineX2, lineY2)) {
                 return true;
-            }else if (nempel(lineX1, lineY1, lineX2, lineY2)) {
+            } else if (nempel(lineX1, lineY1, lineX2, lineY2)) {
                 return true;
-            }else if (nempel(lineX1, lineY1, circleX2, circleY2)) {
+            } else if (nempel(lineX1, lineY1, circleX2, circleY2)) {
                 return true;
             }
 
@@ -228,7 +229,7 @@ public class IndividualInt extends Individual {
 
         return false;
     }
-    
+
     //Method untuk mengecek apakah 2 komponen bersebahalan langsung(kiri, kanan, atas, bawah)
     public boolean nempel(int x1, int y1, int x2, int y2) {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2) <= 1;

@@ -102,12 +102,13 @@ public class Repair {
     // line) must be separated by a different part along a row or column.
     private boolean checkVisibility(int rowCandidate, int colCandidate, int type, int fixRow, int fixCol) {
         int directions[][] = {
-                {-1, 0}, // atas
+//                {-1, 0}, // atas
                 {1, 0}, // bawah
-                {0, -1}, // kiri
+//                {0, -1}, // kiri
                 {0, 1} // kanan
         };
         // loop tiap arah
+        boolean conflictFound = false;
         for (int[] direction : directions) {
             // tambah row dan col dengan tiap arah
             int r = rowCandidate + direction[0];
@@ -127,14 +128,14 @@ public class Repair {
                 }
                 if (neighborType == type) {
                     listKonflik.add(new Conflict(rowCandidate, colCandidate, r, c));
-                    break;
+                    conflictFound = true;
                 }
                 // jika berbeda jenis maka tidak konflik baris/kolom skip ke arah lain
                 break;
             }
         }
         // tidak konflik baris dan kolom
-        return false;
+        return conflictFound;
     }
 
     // method check konflik untuk adjacent dan visibility
@@ -174,65 +175,70 @@ public class Repair {
             boolean repaired = false;
 
             // mulai dari konflik pertama
-            Conflict conflict = listKonflik.get(0);
-
-            int rowStart = conflict.getRow1();
-            int colStart = conflict.getCol1();
-            int rowEnd = conflict.getRow2();
-            int colEnd = conflict.getCol2();
-
-            int rowStep = Integer.compare(rowEnd, rowStart);
-            int colStep = Integer.compare(colEnd, colStart);
-
-            int row = rowStart + rowStep;
-            int col = colStart + colStep;
-
+            List<Conflict> conflicts = new ArrayList<>(listKonflik);
             // cari sel kosong di antara 2 lollipop yang konflik
-            while (row != rowEnd || col != colEnd) {
-                if (resultBoard.getCell(row, col) == 0) {
-//                    coba taruh lollipop di cell kosong
-                    List<Lollipop> candidates = makeCandidatesAt(row, col);
+            for (Conflict conflict : conflicts) {
 
-                    for (Lollipop candidate : candidates) {
-                        if (resultBoard.getCell(candidate.getCircleRow(), candidate.getCircleCol()) != 0 || resultBoard.getCell(candidate.getLineRow(), candidate.getLineCol()) != 0) {
-                            continue;
-                        }
-                        place(candidate);
-//                        periksa konflik kandidat lollipop baru
-                        boolean adjacentConflict = checkAdjacent(
-                                candidate.getCircleRow(), candidate.getCircleCol(),
-                                candidate.getLineRow(), candidate.getLineCol());
+                int rowStart = conflict.getRow1();
+                int colStart = conflict.getCol1();
+                int rowEnd = conflict.getRow2();
+                int colEnd = conflict.getCol2();
 
-                        remove(candidate);
-                        if (adjacentConflict) {
-                            continue;
-                        }
+                int rowStep = Integer.compare(rowEnd, rowStart);
+                int colStep = Integer.compare(colEnd, colStart);
 
-                        int before = listKonflik.size();
-                        place(candidate);
-
-                        allLollipops.add(candidate);
-                        checkConflict();
-                        int after = listKonflik.size();
-//                        jika jumlah konflik berkurang maka berhenti
-                        if (after < before) {
-                            repaired = true;
-                            break;
-                        }
-
-                        allLollipops.remove(allLollipops.size() - 1);
-                        remove(candidate);
-                        checkConflict();
-                    }
+                if (rowStart != rowEnd && colStart != colEnd) {
+                    continue;
                 }
 
-                row += rowStep;
-                col += colStep;
+                int row = rowStart + rowStep;
+                int col = colStart + colStep;
+
+                while (row != rowEnd || col != colEnd) {
+                    if (resultBoard.getCell(row, col) == 0) {
+//                    coba taruh lollipop di cell kosong
+                        List<Lollipop> candidates = makeCandidatesAt(row, col);
+
+                        for (Lollipop candidate : candidates) {
+                            if (resultBoard.getCell(candidate.getCircleRow(), candidate.getCircleCol()) != 0 || resultBoard.getCell(candidate.getLineRow(), candidate.getLineCol()) != 0) {
+                                continue;
+                            }
+                            place(candidate);
+//                        periksa konflik kandidat lollipop baru
+                            boolean adjacentConflict = checkAdjacent(candidate.getCircleRow(), candidate.getCircleCol(), candidate.getLineRow(), candidate.getLineCol());
+
+                            remove(candidate);
+                            if (adjacentConflict) {
+                                continue;
+                            }
+
+                            int before = listKonflik.size();
+                            place(candidate);
+
+                            allLollipops.add(candidate);
+                            checkConflict();
+                            int after = listKonflik.size();
+//                        jika jumlah konflik berkurang maka berhenti
+                            if (after < before) {
+                                repaired = true;
+                                break;
+                            }
+
+                            allLollipops.remove(allLollipops.size() - 1);
+                            remove(candidate);
+                            checkConflict();
+                        }
+                    }
+
+                    row += rowStep;
+                    col += colStep;
+                }
             }
 
             if (!repaired) {
                 return false;
             }
+
         }
     }
 
