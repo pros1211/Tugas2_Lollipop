@@ -41,7 +41,7 @@ public class IndividualBit extends Individual {
 
     public IndividualBit(Random myRand,
                          int[] chromosome,
-            List<List<Lollipop>> candidatesList) { //Membuat individu menggunakan kromosom yang sudah tersedia(Hasil crossover)
+                         List<List<Lollipop>> candidatesList) { //Membuat individu menggunakan kromosom yang sudah tersedia(Hasil crossover)
         this.myRand = myRand;
         this.chromosome = chromosome.clone();
         this.candidateList = candidatesList;
@@ -52,16 +52,12 @@ public class IndividualBit extends Individual {
 
     @Override
     public Individual copy() {
-
-        return new IndividualInt(
-                this.myRand,
-                this.chromosome,
-                this.candidateList);
+        return new IndividualBit(this.myRand, this.chromosome, this.candidateList);
     }
+
     //Single Crossover method
     @Override
     public Individual doCrossover(Individual other) {
-        // TODO Auto-generated method stub
         int[] newChromosome = new int[chromosome.length];
         IndividualBit child = new IndividualBit(myRand, newChromosome, candidateList);
 
@@ -127,7 +123,7 @@ public class IndividualBit extends Individual {
 
         return child;
     }
-    
+
 
     /*
     Method mutasi dimana mutasi akan dilakukan dengan cara,
@@ -137,8 +133,6 @@ public class IndividualBit extends Individual {
     */
     @Override
     public void doMutation() {
-        // TODO Auto-generated method stub
-        
         int totalLollipop = candidateList.size();
         int lollipopSelected;
         int candidateCount;
@@ -153,15 +147,15 @@ public class IndividualBit extends Individual {
             }
         }
 
-        if(!bisaMutasi) return ; //Jika semua lollipop hanya memiliki 1 kandidat tidak bisa terjadi mutasi 
+        if (!bisaMutasi) return; //Jika semua lollipop hanya memiliki 1 kandidat tidak bisa terjadi mutasi
 
         do {
             lollipopSelected = myRand.nextInt(totalLollipop);
             candidateCount = candidateList.get(lollipopSelected).size();
         } while (candidateCount <= 1); //Loop sampai menemukan lollipop yang memiliki kandidat lebih dari 1
 
-        
-        int offSet = 0; 
+
+        int offSet = 0;
 
         for (int i = 0; i < lollipopSelected; i++) {
             offSet += candidateList.get(i).size();
@@ -187,7 +181,6 @@ public class IndividualBit extends Individual {
 
     @Override
     public void doMutationByConflict() {
-        // TODO Auto-generated method stub
         boolean bisaMutasi = false; // Untuk memastikan apakah mutasi dapat terjadi pada chromosome
 
         //Untuk mengecek setiap lollipop memiliki berapa banyak kandidat 
@@ -251,9 +244,9 @@ public class IndividualBit extends Individual {
         chromosome[newIdx] = 1;
 
     }
-    
+
     public boolean conflict(int idxCandidateSelected, List<Lollipop> listCandidatelollipop1,
-            List<Integer> candidateSelected) {
+                            List<Integer> candidateSelected) {
         Lollipop lollipop1 = listCandidatelollipop1.get(candidateSelected.get(idxCandidateSelected));
 
         int circleX1 = lollipop1.getCircleCol();
@@ -278,11 +271,11 @@ public class IndividualBit extends Individual {
 
             if (nempel(circleX1, circleY1, circleX2, circleY2)) {
                 return true;
-            }else if (nempel(circleX1, circleY1, lineX2, lineY2)) {
+            } else if (nempel(circleX1, circleY1, lineX2, lineY2)) {
                 return true;
-            }else if (nempel(lineX1, lineY1, lineX2, lineY2)) {
+            } else if (nempel(lineX1, lineY1, lineX2, lineY2)) {
                 return true;
-            }else if (nempel(lineX1, lineY1, circleX2, circleY2)) {
+            } else if (nempel(lineX1, lineY1, circleX2, circleY2)) {
                 return true;
             }
 
@@ -291,11 +284,12 @@ public class IndividualBit extends Individual {
 
         return false;
     }
-    
+
     //Method untuk mengecek apakah 2 komponen bersebahalan langsung(kiri, kanan, atas, bawah)
     public boolean nempel(int x1, int y1, int x2, int y2) {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2) <= 1;
     }
+
     public List<Lollipop> getChosen() {
         List<Lollipop> chosen = new ArrayList<>();
         int index = 0;
@@ -311,6 +305,7 @@ public class IndividualBit extends Individual {
 
         return chosen;
     }
+
     /*
     untuk memastikan semua lolipop pasti hanya memiliki 1 kandidat yang dipilih
     (chromosome bisa saja membuat ada 1 lolipop yang memiliki lebih dari 1 kandidat dipilih atau
@@ -326,12 +321,12 @@ public class IndividualBit extends Individual {
                 if (this.chromosome[i] == 1)
                     candidateSelected.add(i);
             }
-            
+
             int keep; //variable untuk menyimpan candidate yang akan dipilih 
 
             if (candidateSelected.isEmpty()) { //Jika untuk salah satu lolipop belum memiliki kandidat pasangan
                 keep = offset + myRand.nextInt(candidates.size()); // Ambil candidate secara acak milik lolipop yang belum memiliki pasangan 
-            }else if (candidateSelected.size() > 1) { //Jika ada 1 lolipop yang memiliki lebih dari 1 kandidat yang dipilih 
+            } else if (candidateSelected.size() > 1) { //Jika ada 1 lolipop yang memiliki lebih dari 1 kandidat yang dipilih
                 keep = candidateSelected.get(myRand.nextInt(candidateSelected.size())); //Pilih 1 kandidat secara acak yang akan tetap dipilih 
             } else { //Jika lolipop hanya memiliki 1 kandidat
                 keep = candidateSelected.get(0); //Tetap simpan kandidat yang telah dipilih    
@@ -344,8 +339,8 @@ public class IndividualBit extends Individual {
                     this.chromosome[i] = 0; //ubat bit pada idx menjadi 0 (tidak terpilih)
                 }
             }
-            
-            offset += candidates.size(); 
+
+            offset += candidates.size();
         }
     }
 }

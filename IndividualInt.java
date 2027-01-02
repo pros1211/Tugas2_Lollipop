@@ -52,14 +52,14 @@ public class IndividualInt extends Individual {
 
         int ctLoli = chromosome.length; // Jumlah Lolipop yang belum lengkap
 
-        //Jika panjang chromosome dibawah 2 maka tidak bisa dipotong sehingga coppy saja chromosome parent ke 1
+        //Jika panjang chromosome dibawah 2 maka tidak bisa dipotong sehingga copy saja chromosome parent ke 1
         if (ctLoli < 2) {
             return this.copy();
         }
 
         /*
         Jika panjang chromosome lebih dari 4 maka titik potong akan diambil secara acak dari rentang
-        2 hingga index tengah chromosome, sedangkan jika panjang chromosoome adalah 2 - 4 maka akan diambil secara acak dari
+        2 hingga index tengah chromosome, sedangkan jika panjang chromosome adalah 2 - 4 maka akan diambil secara acak dari
         rentang 0 hingga panjang chromosome - 1
          */
         int pos = (ctLoli > 4) ? 2 + myRand.nextInt(ctLoli / 2) : myRand.nextInt(ctLoli - 1);
@@ -77,7 +77,6 @@ public class IndividualInt extends Individual {
     //Two Point Crossover
     @Override
     public Individual doTwoPointCrossover(Individual other) {
-        // TODO Auto-generated method stub
         int[] newChromosome = chromosome.clone(); //Salin chromosome milik parent pertama
         IndividualInt child = new IndividualInt(myRand, newChromosome, candidateList);
 
@@ -121,7 +120,6 @@ public class IndividualInt extends Individual {
     */
     @Override
     public void doMutation() {
-        // TODO Auto-generated method stub
         boolean bisaMutasi = false; // Untuk memastikan apakah mutasi dapat terjadi pada chromosome
 
         //Untuk mengecek setiap lollipop memiliki berapa banyak kandidat 
@@ -153,7 +151,6 @@ public class IndividualInt extends Individual {
     
     @Override
     public void doMutationByConflict() {
-        // TODO Auto-generated method stub
         boolean bisaMutasi = false; // Untuk memastikan apakah mutasi dapat terjadi pada chromosome
 
         //Untuk mengecek setiap lollipop memiliki berapa banyak kandidat 

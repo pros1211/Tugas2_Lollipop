@@ -18,4 +18,19 @@ public class Board{
     public void setCell(int row, int col, int type){
         this.board[row][col]=type;
     }
+    public Board copyBoard(Board original) {
+
+        Board copy = new Board(
+                original.getRowLength(),
+                original.getColLength()
+        );
+
+        for (int i = 0; i < original.getRowLength(); i++) {
+            for (int j = 0; j < original.getColLength(); j++) {
+                copy.setCell(i, j, original.getCell(i, j));
+            }
+        }
+
+        return copy;
+    }
 }

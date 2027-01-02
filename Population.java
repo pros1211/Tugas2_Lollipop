@@ -3,7 +3,6 @@ import java.util.List;
 import java.util.Random;
 
 public class Population {
-    private int populationSize = 0;
     private int maxPopulationSize;
     // untuk menyimpan semua chromosome (individual) dalam suatu populasi
     private List<Individual> population;
@@ -14,7 +13,7 @@ public class Population {
     private Board clueBoard;
 
     public Population(Random myRand, int maxPopulationSize, List<List<Lollipop>> candidateList, String tipeKromosom,
-            Board clueBoard) {
+                      Board clueBoard) {
         this.candidateList = candidateList;
         this.myRand = myRand;
         this.maxPopulationSize = maxPopulationSize;
@@ -24,11 +23,10 @@ public class Population {
     }
 
     public boolean addIndividual(Individual individual) {
-        if (populationSize >= maxPopulationSize) {
+        if (population.size() >= maxPopulationSize) {
             return false;
         }
         this.population.add(individual);
-        populationSize++;
         return true;
     }
 
@@ -38,15 +36,17 @@ public class Population {
             if (this.tipeKromosom.equals("int")) {
                 Individual individual = new IndividualInt(myRand, candidateList);
                 this.addIndividual(individual);
-            } else {
+            } else if (this.tipeKromosom.equals("bit")) {
                 Individual individual = new IndividualBit(myRand, candidateList);
                 this.addIndividual(individual);
+            } else {
+                throw new IllegalArgumentException("Tipe chromosome tidak dikenal: " + tipeKromosom);
             }
         }
     }
 
     public boolean isFilled() { // memeriksa apakah populasi sudah penuh
-        return this.maxPopulationSize == this.populationSize;
+        return population.size() == this.maxPopulationSize;
     }
 
     public void computeAllFitness() {
@@ -54,11 +54,11 @@ public class Population {
             individual.setFitness(clueBoard);
         }
 
-        population.sort((a, b) -> Double.compare(a.fitness, b.fitness));
+        population.sort((a, b) -> Double.compare(b.fitness, a.fitness));
     }
 
     // Parent Selection
-    public Individual[] rouleteWheel() {
+    public Individual[] rouletteWheel() {
         Individual[] parents = new Individual[2];
 
         // 1. menghitung pemabagi probabilitias
@@ -75,10 +75,10 @@ public class Population {
 
         // 3. menentukan 2 individu menjadi parent untuk melakukan offpsring
         for (int n = 0; n < 2; n++) { // pemilihan secara random dan probabilitias 2 parent yang akan melakukan
-                                      // crossover
+            // crossover
             int i = -1; // mulai dari -1 karena increment array dimulai dari 0
             double prob = this.myRand.nextDouble(); // menghasilkan angka random dari 0 - 1, untuk menentukan angka
-                                                    // probabilitasnya
+            // probabilitasnya
             double sum = 0.0;
             do {
                 i++;
@@ -96,7 +96,7 @@ public class Population {
     public Individual[] tournamentSelection(int jumlahParentDipilih, int jumlahIndividu) {
         if (jumlahParentDipilih < 1 || jumlahIndividu < 1) { // Pastikan kedua jumlah minimal satu.
             throw new IllegalArgumentException("Jumlah induk dan kandidat harus positif."); // Hentikan jika input //
-                                                                                            // salah.
+            // salah.
         }
 
         Individual[] parents = new Individual[jumlahParentDipilih]; // parent yang akan melakukan crossover
@@ -110,7 +110,7 @@ public class Population {
                 Individual kandidat = this.population.get(index); // memilih kandidat dengan index
 
                 if (kandidat.fitness > terbaik.fitness) { // switch kandidat menjadi terbaik karena memiliki fitness
-                                                          // lebih bagus
+                    // lebih bagus
                     terbaik = kandidat;
                 }
             }
@@ -119,5 +119,24 @@ public class Population {
         }
 
         return parents;
+    }
+
+    public Individual getBestIdv() { // mengambil individu terbatik dari populasi
+        return this.population.get(0);
+    }
+
+    public Population getNewPopulationWElit(double elitismPct) {
+        Population newPopulation = new Population(this.myRand, this.maxPopulationSize, this.candidateList, this.tipeKromosom, this.clueBoard);
+        int n = (int) (elitismPct * maxPopulationSize);
+        for (int i = 0; i < n; i++) {
+            newPopulation.addIndividual(population.get(i).copy());
+        }
+        return newPopulation;
+    }
+
+    public List<Individual> getTopIndividuals() {
+        int limit = Math.min(5, population.size());
+
+        return new ArrayList<>(population.subList(0, limit));
     }
 }

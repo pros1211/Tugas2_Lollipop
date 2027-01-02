@@ -11,7 +11,7 @@ public class Preprocessing {
     private List<Component> fixComponent = new ArrayList<>();
     // array untuk menyimpan lolipop yang sudah lengkap
     private List<Lollipop> fixedLollipops = new ArrayList<>();
-
+    private int[][] penanda;
     // method untuk periksa lollipop yang sudah lengkap dari input berdasarkan
     // circle
     private void checkFixLollipop(Board board) {
@@ -20,10 +20,10 @@ public class Preprocessing {
         fixLollipop = new boolean[board.getRowLength()][board.getColLength()];
         // setiap arah line pasangan circle
         int[][] lineLollipop = {
-                { 0, -1, 2 }, // horizontal kiri contoh : -O
-                { 0, 1, 2 }, // horizontal kanan contoh O-
-                { -1, 0, 3 }, // vertikal atas
-                { 1, 0, 3 } // vertikal bawah
+                {0, -1, 2}, // horizontal kiri contoh : -O
+                {0, 1, 2}, // horizontal kanan contoh O-
+                {-1, 0, 3}, // vertikal atas
+                {1, 0, 3} // vertikal bawah
         };
         // loop setiap cell pada board
         for (int i = 0; i < board.getRowLength(); i++) {
@@ -80,10 +80,10 @@ public class Preprocessing {
     // different lollipops may share an edge.
     private boolean checkAdjacent(Board board, int circleRow, int circleCol, int lineRow, int lineCol) {
         int directions[][] = {
-                { -1, 0 }, // atas
-                { 1, 0 }, // bawah
-                { 0, -1 }, // kiri
-                { 0, 1 } // kanan
+                {-1, 0}, // atas
+                {1, 0}, // bawah
+                {0, -1}, // kiri
+                {0, 1} // kanan
         };
         for (int[] direction : directions) {
             int rCircle = circleRow + direction[0];
@@ -118,10 +118,10 @@ public class Preprocessing {
     // line) must be separated by a different part along a row or column.
     private boolean checkVisibility(Board board, int rowCandidate, int colCandidate, int type, int fixRow, int fixCol) {
         int directions[][] = {
-                { -1, 0 }, // atas
-                { 1, 0 }, // bawah
-                { 0, -1 }, // kiri
-                { 0, 1 } // kanan
+                {-1, 0}, // atas
+                {1, 0}, // bawah
+                {0, -1}, // kiri
+                {0, 1} // kanan
         };
         // loop tiap arah
         for (int[] direction : directions) {
@@ -153,49 +153,61 @@ public class Preprocessing {
     }
 
     // method check konflik untuk adjacent dan visibility
-    private boolean checkConflict(Board board, int circleRow, int circleCol, int lineRow, int lineCol, int lineType) {
+    private boolean checkConflict(Board board, int circleRow, int circleCol, int lineRow, int lineCol) {
         // check adjacent lollipop
         if (checkAdjacent(board, circleRow, circleCol, lineRow, lineCol))
             return true;
-        // check konflik baris/kolom circle
-        // if (checkVisibility(board, circleRow, circleCol, 1, lineRow, lineCol)) {
-        // return true;
-        // }
-        // check konflik baris/kolom line
-        // if (checkVisibility(board, lineRow, lineCol, lineType, circleRow, circleCol))
-        // {
-        // return true;
-        // }
         return false;
     }
-//method generate candidate posisi lollipop yang belum lengkap
+
+    public void mapIdCandidate(Board board) {
+        penanda = new int[board.getRowLength()][board.getColLength()];
+        //        tandai sel yang tidak mungkin diisi component apapun
+        for (int i = 0; i < board.getRowLength(); i++) {
+            for (int j = 0; j < board.getColLength(); j++) {
+                int type = board.getCell(i, j);
+                if (board.getCell(i, j) == 1 || board.getCell(i, j) == 2 || board.getCell(i, j) == 3) {
+                    penanda[i][j] = -1;
+                    if (type == 2) {
+                        if (insideBoard(board, i - 1, j)) penanda[i - 1][j] = -1;
+                        if (insideBoard(board, i + 1, j)) penanda[i + 1][j] = -1;
+                    } else if (type == 3) {
+                        if (insideBoard(board, i, j - 1)) penanda[i][j - 1] = -1;
+                        if (insideBoard(board, i, j + 1)) penanda[i][j + 1] = -1;
+                    }
+                }
+            }
+        }
+    }
+
+    //method generate candidate posisi lollipop yang belum lengkap
     public List<List<Lollipop>> generateCandidates(Board board) {
         if (fixLollipop == null) {
             checkFixLollipop(board);
         }
         fixComponent.clear();
+        mapIdCandidate(board);
         List<List<Lollipop>> result = new ArrayList<>();
-
         for (int i = 0; i < board.getRowLength(); i++) {
             for (int j = 0; j < board.getColLength(); j++) {
                 // cek jenis component (line/circle/kosong)
                 int type = board.getCell(i, j);
                 // jika jenis kosong atau sudah fix dari input maka skip
-                if (type == 0 || fixLollipop[i][j])
-                    continue;
+                if (type == 0 || fixLollipop[i][j]) continue;
+
                 // simpan setiap component (line/circle) yang sudah ada dari input tetapi belum
                 // lengkap ke array fix component
                 // tujuannya untuk bisa memasangkan mana component yang dilengkapi dengan setiap
                 // kandidatnya
                 fixComponent.add(new Component(i, j, type));
                 List<Lollipop> candidates = new ArrayList<>();
-//                mencari kandidat posisi line untuk circle
+                //                mencari kandidat posisi line untuk circle
                 if (type == 1) {
                     int[][] lineCandidate = {
-                            { 0, -1, 2 }, // horizontal kiri
-                            { 0, 1, 2 }, // horizontal kanan
-                            { -1, 0, 3 }, // vertical atas
-                            { 1, 0, 3 } // vertical bawah
+                            {0, -1, 2}, // horizontal kiri
+                            {0, 1, 2}, // horizontal kanan
+                            {-1, 0, 3}, // vertical atas
+                            {1, 0, 3} // vertical bawah
                     };
                     for (int[] line : lineCandidate) {
                         int lineRow = i + line[0];
@@ -205,11 +217,11 @@ public class Preprocessing {
                         if (!insideBoard(board, lineRow, lineCol))
                             continue;
                         // jika koordinat baru sudah ada diisi lollipop lain maka skip
-                        if (board.getCell(lineRow, lineCol) != 0)
+                        if (board.getCell(lineRow, lineCol) != 0 || penanda[lineRow][lineCol] == -1)
                             continue;
                         // check konflik koordinat kandidat lollipop
-                        if (!checkConflict(board, i, j, lineRow, lineCol, lineType)) {
-//                            catat kandidat di arraylist kandidat
+                        if (!checkConflict(board, i, j, lineRow, lineCol)) {
+                            //                            catat kandidat di arraylist kandidat
                             candidates.add(new Lollipop(i, j, lineRow, lineCol, lineType));
                         }
                     }
@@ -218,8 +230,8 @@ public class Preprocessing {
                 else if (type == 2) {
                     // jika horizontal line maka hanya ada 2 kandidat kiri atau kanan
                     int[][] circleCandidate = {
-                            { 0, -1 },
-                            { 0, 1 }
+                            {0, -1},
+                            {0, 1}
                     };
                     for (int[] candidate : circleCandidate) {
 
@@ -230,11 +242,11 @@ public class Preprocessing {
                             continue;
                         }
 
-                        if (board.getCell(circleRow, circleCol) != 0) {
+                        if (board.getCell(circleRow, circleCol) != 0 || penanda[circleRow][circleCol] == -1) {
                             continue;
                         }
 
-                        if (!checkConflict(board, circleRow, circleCol, i, j, 2)) {
+                        if (!checkConflict(board, circleRow, circleCol, i, j)) {
                             candidates.add(new Lollipop(circleRow, circleCol, i, j, 2));
                         }
                     }
@@ -244,8 +256,8 @@ public class Preprocessing {
                 else if (type == 3) {
                     // jika vertikal line maka hanya ada 2 kandidat atas atau bawah
                     int[][] circleCandidate = {
-                            { -1, 0 },
-                            { 1, 0 }
+                            {-1, 0},
+                            {1, 0}
                     };
                     for (int[] candidate : circleCandidate) {
 
@@ -256,11 +268,11 @@ public class Preprocessing {
                             continue;
                         }
 
-                        if (board.getCell(circleRow, circleCol) != 0) {
+                        if (board.getCell(circleRow, circleCol) != 0 || penanda[circleRow][circleCol] == -1) {
                             continue;
                         }
 
-                        if (!checkConflict(board, circleRow, circleCol, i, j, 3)) {
+                        if (!checkConflict(board, circleRow, circleCol, i, j)) {
                             candidates.add(new Lollipop(circleRow, circleCol, i, j, 3));
                         }
                     }
@@ -270,5 +282,9 @@ public class Preprocessing {
             }
         }
         return result;
+    }
+
+    public int[][] getPenanda() {
+        return penanda;
     }
 }
